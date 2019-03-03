@@ -1,156 +1,149 @@
-function FontTester(fontElement) {
-    // this.font = ['Raleway', 'Montserrat', 'Orbitron', 'Merriweather', 'Fredoka One', 'Prompt', 'Corben', 'Poiret One']; //, 'Permanent Marker', 'Spinnaker'];
-    this.font = ['Raleway', 'Montserrat', 'Orbitron', 'Merriweather', 'Concert One', 'Prompt', 'Corben', 'Poiret One', 'Audiowide', 'Russo One'];
-    this.fontRef = $(fontElement);
-    this.letter = ['2', '1', '2']; //, '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', '.', '+', '-', '%', 'D'];
-    // this.letter = ['D']; //'.', '%', '+', '-'];
-    this.indexFont = 3;
-    this.indexLetter = 0;
-    this.canvas = document.getElementById('canvas');
-    this.ctx = this.canvas.getContext('2d');
-    // this.printAll();
-
-    // this.estimateSize(this.letter[0], this.font[3], this.updateCanvasSize);
-}
-
-FontTester.prototype.startRunning = function () {
-    // setTimeout(function (){
-    setInterval(function (){
-        if (this.indexLetter >= this.letter.length)
-            return;
-
-        // if (this.indexFont >= this.font.length)
-        //     return;
-
-        this.updateCanvasText(this.letter[this.indexLetter], this.font[this.indexFont]);
-        this.indexLetter++;
-
-        // if (this.indexLetter >= this.letter.length) {
-        //     this.indexLetter = 0;
-        //     this.indexFont++;
-        // }
-    }.bind(this), 5000);
-}
-
-FontTester.prototype.canvasDraw = function (index) {
-    this.fontRef.css('font-family', this.font[index]);
-    this.fontRef.text('ref');
-    var canvasId = 'canvas' + index;
-    var font = this.font[index];
-
-    setTimeout(function () {
-        var canvas = document.getElementById(canvasId);
-        var ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        // ctx.fillRect(0, 10, canvas.width, 1);
-        ctx.fillRect(0, 0, canvas.width, 1);
-        ctx.fillRect(0, 180, canvas.width, 1);
-        ctx.fillRect(0, 239, canvas.width, 1);
-        console.log(canvasId + ', ' + font);
-    
-        if (font == 'Poiret One')
-            ctx.font = "bold 200px '" + font + "'";
-        else
-            ctx.font = "200px '" + font + "'";
-
-        ctx.fillText(this.letter.join(''), 0, 180);
-    }.bind(this), 3000);
-}
-
-FontTester.prototype.printAll = function () {
-    var str = '<span style="font-family: ';
-    var str2 = '; font-size: 50px; vertical-align: top;">';
-    var str3 = '</span>';
-
-    for (var i = 0; i < this.font.length; i++) {
-        $('.container').append(str + this.font[i] + str2 + this.letter.join(' ') + str3 + '<br>');
-    }
-}
-
-FontTester.prototype.updateCanvasText = function (text, font) {
-    console.log([font, text, this.indexFont, this.indexLetter].join(' : '));
-    this.fontRef.css('font-family', font);
-    this.fontRef.text(text);
-
-    setTimeout(function () {
-        this.updateCanvasSize(this.fontRef.width(), this.fontRef.height());
-        
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-   
-        // this.ctx.fillRect(0, 0, this.canvas.width, 1);
-        // this.ctx.fillRect(0, 180, this.canvas.width, 1);
-        // this.ctx.fillRect(0, 239, this.canvas.width, 1);
-        console.log(text + ', ' + font);
-
-        if (font == 'Poiret One')
-            this.ctx.font = "bold 200px '" + font + "'";
-        else
-            this.ctx.font = "200px '" + font + "'";
-
-        this.ctx.fillStyle = 'white';
-        this.ctx.fillText(text, 0, 180);
-
-        this.uploadFontImage(this.getImageFileName(font, text));
-    }.bind(this), 3000);
-}
-
-FontTester.prototype.getImageFileName = function (font, text) {
-    for (var i = 0; i < this.font.length; i++) {
-        if (font == this.font[i])
-            break;
-    }
-
-    if (text == '.')
-        text = 'dot';
-
-    if (text == '%')
-        text = 'percent';
-
-    if (text == '+')
-        text = 'plus';
-
-    if (text == '-')
-        text = 'minus';
-
-    return [i, text].join('_') + '.png';
-}
-
-FontTester.prototype.updateCanvasSize = function (width, height) {
-    console.log(width + ' : ' + height);
-    this.canvas.width = width;
-}
-
-FontTester.prototype.estimateSize = function (text, font, cb) {
-    this.fontRef.css('font-family', font);
-    this.fontRef.text(text);
-    setTimeout(function () {
-        console.log(this.fontRef.width() + ' : ' + this.fontRef.height());
-        this.updateCanvasSize(this.fontRef.width(), this.fontRef.height());
-        // cb(this.fontRef.width(), this.fontRef.height());
-    }.bind(this), 2000);
-}
-
-FontTester.prototype.uploadFontImage = function (name) {
-    var dataURL = this.canvas.toDataURL('image/png');
-    var blobBin = atob(dataURL.split(',')[1]);
-    var array = [];
-    for(var i = 0; i < blobBin.length; i++) {
-        array.push(blobBin.charCodeAt(i));
-    }
-    var file = new Blob([new Uint8Array(array)], {type: 'image/png'});
-    
-    var formdata = new FormData();
-    formdata.append("imageFile", file, name);
-    $.ajax({
-       url: "/api",
-       type: "POST",
-       data: formdata,
-       processData: false,
-       contentType: false,
-    });
-}
+const config = {
+    gradient: true
+};
 
 $(document).ready(function(){
-    var fontTester = new FontTester('#font-ref');
-    fontTester.startRunning();
+    const fontRef = $('#font-ref');
+    const FONT_LIST = ['Audiowide', 'Montserrat', 'Orbitron', 'Michroma', 'Acme'];
+    const LETTER_LIST = ['2', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', '.', '+', '-', '%', 'D', ':'];
+    var colorCombination = [
+        ["#12fff7", "#b3ffab"], // young green
+        ["#f5efef", "#feada6"], // white tomato
+        ["#fdffbf", "#d6bbff"], // ivory violet
+        ["#f9f586", "#96fbc4"], //lemon green
+        ["#00fcff", "#ff8e84"], //blue, tomato
+        ["#fd4cff", "#68fdff"], //blue, viloet
+        ["#46d8ff", "#1a73ff"], //blue, deep blue
+        ["#fa709a", "#fee140"] //red, orange
+    ];
+
+    var colorIndex = 0;
+    var currentFontIndex = 0;
+    var currentLetterIndex = 0;
+    var canvas = document.getElementById('canvas');
+    var ctx = canvas.getContext('2d');
+    
+    startHacking();
+
+    function hackingOneLetter(){
+        if (currentFontIndex >= FONT_LIST.length)
+            return;
+
+        updateCanvasText(LETTER_LIST[currentLetterIndex], FONT_LIST[currentFontIndex], colorCombination[colorIndex]);
+
+        colorIndex++;
+        if (colorIndex >= colorCombination.length) {
+            colorIndex = 0;
+            currentLetterIndex++;
+        }
+
+        if (currentLetterIndex >= LETTER_LIST.length) {
+            currentLetterIndex = 0;
+            currentFontIndex++;
+        }
+
+        setTimeout(hackingOneLetter, 2000);
+    }
+
+    function startHacking() {
+        currentLetterIndex = 0;
+        currentFontIndex = 0;
+        setTimeout(hackingOneLetter, 3000);
+    }
+
+    function createMask() {
+        return new Promise(function(resolve, reject) {
+            const image = new Image(700, 240);
+            ctx.globalCompositeOperation = "source-in";
+            image.src = './mask.jpg';
+            image.onload = function (e) {
+                ctx.drawImage(this, 0, 0, this.width, this.height);
+                resolve('ok');
+            }; // Draw when image has loaded
+        });
+    };
+    
+    function updateCanvasText(text, font, color) {
+        console.log([font, text, currentFontIndex, currentLetterIndex].join(' : '));
+        fontRef.css('font-family', font);
+        fontRef.text(text);
+    
+        setTimeout(function () {
+            updateCanvasSize(fontRef.width(), fontRef.height());
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+       
+            //draw guide line
+            // ctx.fillRect(0, 0, canvas.width, 1);
+            // ctx.fillRect(0, 180, canvas.width, 1);
+            // ctx.fillRect(0, 239, canvas.width, 1);
+            console.log(text + ', ' + font);
+    
+            if (font == 'Poiret One')
+                ctx.font = "bold 200px '" + font + "'";
+            else
+                ctx.font = "200px '" + font + "'";
+
+            if (config.gradient) {
+                var grd = ctx.createLinearGradient(canvas.width/2, 0, canvas.width/2, canvas.height);
+                grd.addColorStop(0.2, color[0]);
+                grd.addColorStop(0.8, color[1]);
+                ctx.fillStyle = grd;
+                ctx.fillText(text, 0, 180);
+            } else {
+                ctx.fillStyle = 'white';
+                ctx.fillText(text, 0, 180);
+            }
+
+            if (config.gradient) {
+                uploadFontImage(getImageFileName(font, text, colorIndex));
+                return;
+            }
+
+            createMask()
+            .then(result => {
+                uploadFontImage(getImageFileName(font, text));
+            });
+        }, 1000);
+    }
+
+    function updateCanvasSize(width, height) {
+        console.log('canvas Update = ' + width + ' : ' + height);
+        this.canvas.width = width;
+    }
+    
+    function getImageFileName(font, text, color) {
+        for (var i = 0; i < FONT_LIST.length; i++) {
+            if (font == FONT_LIST[i])
+                break;
+        }
+    
+        if (text == '.') text = 'dot';
+        else if (text == '%') text = 'percent';
+        else if (text == '+') text = 'plus';
+        else if (text == '-') text = 'minus';
+        else if (text == ':') text = 'colon';
+    
+        return [i, text, color].join('_') + '.png';
+    }
+    
+    function uploadFontImage(name) {
+        var dataURL = canvas.toDataURL('image/png');
+        var blobBin = atob(dataURL.split(',')[1]);
+        var array = [];
+        for(var i = 0; i < blobBin.length; i++) {
+            array.push(blobBin.charCodeAt(i));
+        }
+        var file = new Blob([new Uint8Array(array)], {type: 'image/png'});
+        
+        var formdata = new FormData();
+        formdata.append("imageFile", file, name);
+        $.ajax({
+           url: "/api",
+           type: "POST",
+           data: formdata,
+           processData: false,
+           contentType: false,
+        });
+    }
 });
