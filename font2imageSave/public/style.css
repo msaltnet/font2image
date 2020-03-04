@@ -1,5 +1,5 @@
 .gradient-test-box {
     width: 100px;
     height: 150px;
-    background-image: linear-gradient(to bottom, #46d8ff, #1a73ff);
+    background-image: linear-gradient(to bottom, #dddddd, #c3c3c3);
 }

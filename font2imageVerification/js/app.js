@@ -1,7 +1,13 @@
 $(document).ready(function(){
     const fontRef = $('#font-ref');
+    // const FONT_LIST = ['Audiowide', 'Montserrat', 'Orbitron', 'Acme'];
+    // 1009 month -> week day
     const FONT_LIST = ['Audiowide', 'Montserrat', 'Orbitron', 'Michroma', 'Acme'];
-    const LETTER_LIST = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', '.', '+', '-', '%', 'D', ':'];
+    const LETTER_LIST = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', '.', '+', '-', '%', 'D', ':'];
+
+    // const FONT_LIST = ['Audiowide', 'Montserrat', 'Orbitron', 'Michroma', 'Acme'];
+    // const LETTER_LIST = ['2', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', '.', '-', '%'];
+    // const LETTER_LIST = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', '.', '+', '-', '%', 'D', ':'];
     const COLOR_MAX = 8;
     startVerification();
 
@@ -24,7 +30,8 @@ $(document).ready(function(){
         var fontName = FONT_LIST[index];
         var checkingImageContainer = $('#check' + index);
     
-        var str1 = '<img src="./image_0221/';
+        // var str1 = '<img src="./image_0221/';
+        var str1 = '<img src="./image/';
         var str2 = '">';
 
         for (var j = 0; j < COLOR_MAX; j++) {

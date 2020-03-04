@@ -4,8 +4,15 @@ const config = {
 
 $(document).ready(function(){
     const fontRef = $('#font-ref');
+    // for AoD Pro
+    // const FONT_LIST = ['Audiowide', 'Montserrat', 'Orbitron', 'Acme'];
     const FONT_LIST = ['Audiowide', 'Montserrat', 'Orbitron', 'Michroma', 'Acme'];
-    const LETTER_LIST = ['2', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', '.', '+', '-', '%', 'D', ':'];
+    // const FONT_LIST = ['Montserrat'];
+    // const LETTER_LIST = ['2', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', '.', '-', '%'];
+    // for App Watch
+    // const LETTER_LIST = ['2', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN', '%'];
+    const LETTER_LIST = ['2', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', '.', '+', '-', '%', 'D', ':'];
+    // const LETTER_LIST = ['2', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', '.', '+', '-', '%', 'D', ':'];
     var colorCombination = [
         ["#12fff7", "#b3ffab"], // young green
         ["#f5efef", "#feada6"], // white tomato
@@ -15,6 +22,12 @@ $(document).ready(function(){
         ["#fd4cff", "#68fdff"], //blue, viloet
         ["#46d8ff", "#1a73ff"], //blue, deep blue
         ["#fa709a", "#fee140"] //red, orange
+        // for App Watch
+        // ["#dddddd", "#c3c3c3"], //gray
+        // ["#d33535", "#b62323"] //red
+        //for AoD Pro
+        // , ["#e0e0e0", "#e0e0e0"], // gray
+        // ["#a0a0a0", "#a0a0a0"] // dark gray
     ];
 
     var colorIndex = 0;
@@ -22,7 +35,8 @@ $(document).ready(function(){
     var currentLetterIndex = 0;
     var canvas = document.getElementById('canvas');
     var ctx = canvas.getContext('2d');
-    
+    var INTERVAL_ONE_DIGIT = 2000;
+
     startHacking();
 
     function hackingOneLetter(){
@@ -42,7 +56,7 @@ $(document).ready(function(){
             currentFontIndex++;
         }
 
-        setTimeout(hackingOneLetter, 2000);
+        setTimeout(hackingOneLetter, INTERVAL_ONE_DIGIT);
     }
 
     function startHacking() {
@@ -62,41 +76,39 @@ $(document).ready(function(){
             }; // Draw when image has loaded
         });
     };
-    
+    // font baseline 180 when 240, so ratio 180 / 240 = 0.75 * height
     function updateCanvasText(text, font, color) {
         console.log([font, text, currentFontIndex, currentLetterIndex].join(' : '));
         fontRef.css('font-family', font);
         fontRef.text(text);
-    
+        var colorIndex_local = colorIndex;
+
         setTimeout(function () {
             updateCanvasSize(fontRef.width(), fontRef.height());
-            
+            let baseline = 0.75 * fontRef.height();
             ctx.clearRect(0, 0, canvas.width, canvas.height);
        
             //draw guide line
             // ctx.fillRect(0, 0, canvas.width, 1);
             // ctx.fillRect(0, 180, canvas.width, 1);
             // ctx.fillRect(0, 239, canvas.width, 1);
-            console.log(text + ', ' + font);
+            // console.log(text + ', ' + font);
     
-            if (font == 'Poiret One')
-                ctx.font = "bold 200px '" + font + "'";
-            else
-                ctx.font = "200px '" + font + "'";
+            ctx.font = "50px '" + font + "'";
 
             if (config.gradient) {
                 var grd = ctx.createLinearGradient(canvas.width/2, 0, canvas.width/2, canvas.height);
                 grd.addColorStop(0.2, color[0]);
                 grd.addColorStop(0.8, color[1]);
                 ctx.fillStyle = grd;
-                ctx.fillText(text, 0, 180);
+                ctx.fillText(text, 0, baseline);
             } else {
                 ctx.fillStyle = 'white';
-                ctx.fillText(text, 0, 180);
+                ctx.fillText(text, 0, baseline);
             }
 
             if (config.gradient) {
-                uploadFontImage(getImageFileName(font, text, colorIndex));
+                uploadFontImage(getImageFileName(font, text, colorIndex_local));
                 return;
             }
 
@@ -104,12 +116,13 @@ $(document).ready(function(){
             .then(result => {
                 uploadFontImage(getImageFileName(font, text));
             });
-        }, 1000);
+        }, 500);
     }
 
     function updateCanvasSize(width, height) {
         console.log('canvas Update = ' + width + ' : ' + height);
         this.canvas.width = width;
+        this.canvas.height = height;
     }
     
     function getImageFileName(font, text, color) {
