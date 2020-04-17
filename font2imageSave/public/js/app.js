@@ -132,7 +132,7 @@ function updateCanvasText(text, font, color, filename) {
         // ctx.fillRect(0, 180, canvas.width, 1);
         // ctx.fillRect(0, 239, canvas.width, 1);
         // console.log(text + ', ' + font);
-        ctx.font = "50px '" + font + "'";
+        ctx.font = "40px '" + font + "'";
 
         if (config.gradient) {
             var grd = ctx.createLinearGradient(canvas.width/2, 0, canvas.width/2, canvas.height);
