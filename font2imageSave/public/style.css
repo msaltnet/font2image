@@ -3,17 +3,3 @@
     height: 150px;
     background-image: linear-gradient(to bottom, #dddddd, #c3c3c3);
 }
-
-body {
-    padding: 0 20px;
-}
-
-svg {
-    margin: 20px;
-    overflow: visible;
-}
-
-textarea {
-    height: 300px;
-    width: 100%;
-}
