@@ -12,7 +12,7 @@ var storage = multer.diskStorage(
 var uploadPackage = multer({ storage: storage }).single('imageFile');
 api.post('/', uploadPackage, function (req, res) {
     console.log(req.file.originalname);
-    res.send('upload');
+    res.send('upload complete');
 });
 
 api.get('/',function(req,res){
