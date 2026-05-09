@@ -1,1 +1,12 @@
-font2imageSave/uploads/0_0_0.png
+node_modules/
+font2imageSave/node_modules/
+
+# Generated image output
+font2imageSave/uploads/
+font2imageVerification/white/
+font2imageVerification/image/
+font2imageVerification/image_0221/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
