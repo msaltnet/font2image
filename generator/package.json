@@ -1,0 +1,20 @@
+{
+  "name": "font2image",
+  "version": "1.0.0",
+  "description": "Generate gradient PNG glyph images from Google Fonts with a Node CLI.",
+  "main": "scripts/generate-images.js",
+  "dependencies": {
+    "canvas": "^3.2.3",
+    "fontkit": "^2.0.4",
+    "ssim.js": "^3.5.0"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-images.js",
+    "generate:sample": "node scripts/generate-images.js --limit 8",
+    "compare:legacy": "node scripts/compare-images.js --expected ../legacy-output/image_1009 --actual ../generated-output/image_1009",
+    "compare:similarity": "node scripts/compare-images.js --expected ../legacy-output/image_1009 --actual ../generated-output/image_1009 --ignore-pixel-mismatch --similarity-threshold 0.9",
+    "test": "echo \"No automated tests configured\""
+  },
+  "author": "salt",
+  "license": "ISC"
+}

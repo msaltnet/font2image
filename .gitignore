@@ -1,11 +1,10 @@
 node_modules/
-font2imageSave/node_modules/
+generator/node_modules/
 
 # Generated image output
-font2imageSave/uploads/
-font2imageVerification/white/
-font2imageVerification/image/
-font2imageVerification/image_0221/
+legacy-output/
+generated-output/
+generator/.font-cache/
 
 # OS/editor noise
 .DS_Store

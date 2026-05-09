@@ -1,59 +1,119 @@
 # font2image
 
-Google Fonts text samples and watch-face glyph images are generated, saved, and visually checked with this project.
+Generate gradient PNG glyph images from Google Fonts with a Node CLI.
 
 ## Project Layout
 
 ```text
 font2image/
-├─ font2imageSave/          # Local Express server that renders and uploads generated glyph images
-│  ├─ public/               # Generator page, canvas code, jQuery, mask asset
-│  ├─ uploads/              # Generated output from POST /api
-│  ├─ api.js                # Multer upload endpoint
-│  └─ server.js             # Static server on port 3000
-├─ font2imageVerification/  # Static verification pages and generated image sets
-└─ fontView/                # Font preview page for comparing candidate fonts
+├─ generator/
+│  ├─ scripts/
+│  │  ├─ generate-images.js      # Downloads fonts and generates PNG files
+│  │  ├─ compare-images.js       # Compares generated PNGs against a baseline
+│  │  └─ font-image-config.js    # Fonts, text tokens, colors, size settings
+│  ├─ package.json
+│  └─ package-lock.json
+├─ legacy-output/                # Local archived baseline output, ignored by git
+└─ generated-output/             # Local generated output, ignored by git
 ```
 
-## What Each Part Does
-
-`font2imageSave` starts a local web server. The page at `http://localhost:3000` loads Google Fonts, draws each configured letter or word to a canvas, and uploads each generated image to `/api`. The server saves the uploaded file under `font2imageSave/uploads/`.
-
-`font2imageVerification` contains static HTML pages that display generated image sets next to canvas-rendered reference text. It is useful for checking whether generated glyph height, baseline, colors, and naming match expectations.
-
-`fontView` is a simpler preview page for browsing candidate font families before adding them to the generator.
-
-## Run The Generator
+## Install
 
 ```powershell
-cd font2imageSave
+cd C:\OneDrive\01_code\font2image\generator
 npm install
-npm start
 ```
 
-Then open:
+`canvas` is a native dependency. If install fails on another machine, check that the Node version supports the available prebuilt `canvas` binary.
+
+## Generate Images
+
+```powershell
+npm run generate
+```
+
+The first run downloads the configured Google Fonts and caches them here:
 
 ```text
-http://localhost:3000
+generator/.font-cache/
 ```
 
-Generated files are written to:
+Generated PNG files are written here:
 
 ```text
-font2imageSave/uploads/
+generated-output/image_1009/
 ```
 
-## Current Generator Settings
+To force a fresh font download:
 
-The active generator configuration lives in `font2imageSave/public/js/app.js`.
+```powershell
+node scripts/generate-images.js --refresh-fonts
+```
 
-- `FONT_LIST`: fonts to render.
-- `LETTER_LIST`: digits, weekday labels, symbols, and other text tokens to render.
-- `COLORS`: vertical gradient color pairs.
-- `config.gradient`: turns gradient fill on or off.
-- `config.masking`: applies `public/mask.jpg` before upload when enabled.
+To generate only a small sample:
 
-Output filenames use this pattern:
+```powershell
+npm run generate:sample
+```
+
+To choose a custom output directory:
+
+```powershell
+node scripts/generate-images.js --out C:\temp\font-images
+```
+
+You can combine options:
+
+```powershell
+node scripts/generate-images.js --limit 20 --refresh-fonts --out C:\temp\font-images
+```
+
+## Compare Output
+
+The old baseline output was archived locally at:
+
+```text
+legacy-output/image_1009/
+```
+
+Compare the current generated output against it:
+
+```powershell
+npm run compare:legacy
+```
+
+The strict comparison checks filename coverage, dimensions, and pixels. The current generator creates the same 920 filenames with no missing or extra files, but it is not pixel-identical to the old browser-generated baseline because the rendering engine and current Google Fonts output differ.
+
+For a visual similarity check, run:
+
+```powershell
+npm run compare:similarity
+```
+
+This uses SSIM, a 0 to 1 structural similarity score where values closer to 1 are more similar. The script still reports strict pixel and dimension differences, but `compare:similarity` ignores those as failures and instead fails only when the SSIM score is below the configured threshold. The current threshold is `0.9`.
+
+To tune the threshold manually:
+
+```powershell
+node scripts/compare-images.js --expected ..\legacy-output\image_1009 --actual ..\generated-output\image_1009 --ignore-pixel-mismatch --similarity-threshold 0.95
+```
+
+## Configure
+
+Edit:
+
+```text
+generator/scripts/font-image-config.js
+```
+
+Main settings:
+
+- `fonts`: Google Fonts family names.
+- `letters`: digits, weekday labels, symbols, and other text tokens.
+- `colors`: vertical gradient color pairs.
+- `FONT_SIZE`, `CANVAS_HEIGHT`, `BASELINE`: output sizing.
+
+Output filenames use:
 
 ```text
 {fontIndex}_{textOrAlias}_{colorIndex}.png
@@ -67,13 +127,6 @@ Special filename aliases:
 - `-` becomes `minus`
 - `:` becomes `colon`
 
-## Verification Workflow
+## Notes
 
-1. Run the generator and create output in `font2imageSave/uploads/`.
-2. Copy or move the desired output set into the matching `font2imageVerification/image*` directory.
-3. Open the relevant verification HTML file in a browser.
-4. Compare image rows against the canvas reference lines.
-
-## Cleanup Notes
-
-Generated output and installed dependencies are ignored by git going forward. Some old generated assets and `node_modules` files are already tracked in the repository history, so ignoring them does not remove them automatically.
+Generated output, cached fonts, archived baseline output, and installed dependencies are ignored by git. The old browser/server workflow and manual verification pages were removed; this project is now CLI-only and creates PNG files directly from a Node script.
